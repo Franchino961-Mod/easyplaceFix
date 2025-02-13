@@ -15,10 +15,21 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.uiop.easyplacefix.IBlock;
 import org.uiop.easyplacefix.LookAt;
 
+import static org.uiop.easyplacefix.until.PlayerRotationAction.limitYawRotation;
+
 @Mixin(SignBlock.class)
 public abstract class MixinSignBlock implements IBlock {
     @Shadow
     protected abstract boolean canPlaceAt(BlockState state, WorldView world, BlockPos pos);
+
+    @Override
+    public Pair<Float, Float> getLimitYawAndPitch(BlockState blockState) {
+        Pair<LookAt, LookAt> lookAtPair = getYawAndPitch(blockState);
+        return new Pair<>(
+               lookAtPair.getLeft().Value(),
+                lookAtPair.getRight().Value()
+        );
+    }
 
     @Override
     public Pair<LookAt, LookAt> getYawAndPitch(BlockState blockState) {
