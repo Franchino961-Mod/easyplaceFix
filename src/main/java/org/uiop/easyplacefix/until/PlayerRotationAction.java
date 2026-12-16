@@ -7,14 +7,13 @@ import org.uiop.easyplacefix.struct.DirectionRange;
 
 public class PlayerRotationAction {
 
-    public static void setServerBoundPlayerRotation(Float yaw, Float pitch, Boolean hor) {
+    public static void setServerBoundPlayerRotation(float yaw, float pitch) {
         MinecraftClient minecraftClient = MinecraftClient.getInstance();
         minecraftClient.getNetworkHandler().sendPacket(
                 new PlayerMoveC2SPacket.LookAndOnGround(
                         yaw,
                         pitch,
-                        MinecraftClient.getInstance().player.isOnGround(), hor//不知道干嘛的参数
-
+                        minecraftClient.player.isOnGround()
                 )
         );
     }
@@ -25,9 +24,7 @@ public class PlayerRotationAction {
                 new PlayerMoveC2SPacket.LookAndOnGround(
                         minecraftClient.player.getYaw(),
                         minecraftClient.player.getPitch(),
-                        MinecraftClient.getInstance().player.isOnGround(),
-                        minecraftClient.player.horizontalCollision//不知道干嘛的参数
-
+                        minecraftClient.player.isOnGround()
                 )
         );
     }
