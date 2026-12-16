@@ -3,20 +3,18 @@
   "id": "easyplacefix",
   "version": "${version}",
   "name": "EasyPlaceFix",
-  "description": "这是一个修复原版投影轻松放置的mod",
+  "description": "Client-side Easy Place fixes and compatibility improvements for Litematica.",
   "authors": [
     "uiop"
   ],
   "contact": {
-    "repo": "https://github.com/223225zzzkkk/easyplaceFix"
+    "repo": "https://github.com/Franchino961-Mod/easyplaceFix"
   },
   "license": "MIT",
   "icon": "assets/easyplacefix/icon.png",
-  "environment": "*",
+  "environment": "client",
   "entrypoints": {
     "client": [
-    ],
-    "main": [
       "org.uiop.easyplacefix.EasyPlaceFix"
     ]
   },
@@ -24,8 +22,9 @@
     "easyplacefix.mixins.json"
   ],
   "depends": {
-    "fabricloader": "*",
-    "minecraft": "~1.21.4",
-    "tick-predictor": "~1.0.6"
+    "fabricloader": ">=0.16.14",
+    "minecraft": "~1.21.1",
+    "litematica": ">=0.19.58",
+    "malilib": ">=0.21.9"
   }
 }
