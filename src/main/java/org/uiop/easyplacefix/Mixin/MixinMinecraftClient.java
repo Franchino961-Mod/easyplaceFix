@@ -7,18 +7,22 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.uiop.easyplacefix.EasyPlaceFix;
 import org.uiop.easyplacefix.until.PlayerBlockAction;
+import org.uiop.easyplacefix.until.ClientTaskScheduler;
 
 @Mixin(MinecraftClient.class)
 public class MixinMinecraftClient {
+    @Inject(method = "tick()V", at = @At("TAIL"))
+    private void easyPlaceFix$runScheduledTasks(CallbackInfo ci) {
+        ClientTaskScheduler.tick();
+    }
+
     @Inject(method = "onDisconnected()V",
             at = @At(value = "HEAD"))
     private void disconnect(CallbackInfo ci) {
         EasyPlaceFix.screenId = 1;
-        PlayerBlockAction.openScreenAction.count = 0;
-        PlayerBlockAction.useItemOnAction.modifyBoolean = false;
-        PlayerBlockAction.useItemOnAction.lastPlacementTimeMap.clear();
-        PlayerBlockAction.useItemOnAction.pistonBlockState = null;
-
-
+        PlayerBlockAction.openScreenAction.reset();
+        PlayerBlockAction.openSignEditorAction.reset();
+        PlayerBlockAction.useItemOnAction.reset();
+        ClientTaskScheduler.clear();
     }
 }
