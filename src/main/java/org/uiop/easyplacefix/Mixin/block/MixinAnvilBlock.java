@@ -19,7 +19,5 @@ public class MixinAnvilBlock implements IBlock {
             case EAST -> new Pair<>(LookAt.North, LookAt.GetNow.NowPitch());
             default -> new Pair<>(LookAt.West, LookAt.GetNow.NowPitch());
         };
-        //铁砧的朝向与活塞等的朝向垂直
-        // 我感觉你的idea需要先设置一下
     }
 }
