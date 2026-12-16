@@ -46,7 +46,7 @@ On Windows, run:
 .\gradlew.bat clean build
 ```
 
-The remapped mod JAR is created under `build/libs/`. To launch the development client, run:
+The remapped mod JAR is created under `build/libs/` and includes the target Minecraft and mod versions in its filename (for this release: `EasyPlaceFix-mc1.21.1-0.6.1.jar`). To launch the development client, run:
 
 ```powershell
 .\gradlew.bat runClient
