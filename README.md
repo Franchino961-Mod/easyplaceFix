@@ -1,10 +1,60 @@
-# Litematica SLAB_ONLY Protocol fix
-> [灵感来源](https://github.com/Earthcomputer/litemoretica)
+# EasyPlaceFix
 
- 这是客户端fabric mod,是对[Litematica](https://www.curseforge.com/minecraft/mc-mods/litematica)的修改,需要与原版投影一起使用(Litematica need)。
-- 使轻松放置在多人游戏中放置的方块有正确的朝向
-+ 在多人游戏中使用时请切换到SLAB_ONLY协议
-  
- ~~我只测试了1.20.4和1.21,似乎能支持到1.17,所以放宽了mod的依赖检测= =~~
- 
- 只能兼容1.20.4以上
+EasyPlaceFix is a client-side Fabric add-on for Litematica. It improves schematic block placement by supplying block-specific hit results, correcting placement orientation, and handling interactions that vanilla Easy Place does not cover reliably.
+
+## Features
+
+- Places schematic blocks with block-specific hit positions and repeat interactions.
+- Sends server-bound rotations needed by directional blocks and can optionally restore the player's original rotation.
+- Supports optional relaxed matching for walls, fence gates, trapdoors, and coral fans.
+- Provides optional inventory matching that ignores item components (NBT).
+- Adds an option to allow interactions with blocks that would otherwise stop Easy Place.
+- Can check whether the block in front of a schematic observer has been placed correctly.
+- Includes special handling for containers, signs, flower pots, pistons, and crafters.
+- Adds EasyPlaceFix options to Litematica's configuration screen.
+
+## Compatibility
+
+This source branch targets **Minecraft 1.21.1**, Fabric Loader, Java 21, and the 1.21.1 releases of Litematica and MaLiLib.
+
+Recommended dependency versions:
+
+- Minecraft 1.21.1
+- Fabric Loader 0.16.14 or newer
+- Fabric API 0.116.6+1.21.1
+- Litematica 0.19.58
+- MaLiLib 0.21.9
+
+Install matching Fabric builds of Litematica and MaLiLib. In multiplayer, select Litematica's **SLAB_ONLY** Easy Place protocol as required by the placement workflow.
+
+EasyPlaceFix uses its own client-tick task queue and does not require TickPredictor.
+
+## Installation
+
+1. Install Fabric Loader for Minecraft 1.21.1 and run the game with Java 21.
+2. Install Fabric API, Litematica, and MaLiLib versions compatible with Minecraft 1.21.1.
+3. Place the EasyPlaceFix JAR in the instance's `mods` directory.
+4. Open Litematica's configuration screen and enable **Enable EasyPlace Fix**. Configure the additional options as needed.
+
+## Build from source
+
+Requirements: Java 21 and an internet connection for Gradle to download Minecraft and mod dependencies.
+
+On Windows, run:
+
+```powershell
+.\gradlew.bat clean build
+```
+
+The remapped mod JAR is created under `build/libs/`. To launch the development client, run:
+
+```powershell
+.\gradlew.bat runClient
+```
+
+## Credits
+
+EasyPlaceFix is based on the original project by **223225zzzkkk**:
+[https://github.com/223225zzzkkk/easyplaceFix](https://github.com/223225zzzkkk/easyplaceFix)
+
+The project is distributed under the MIT License. See [LICENSE](LICENSE).
