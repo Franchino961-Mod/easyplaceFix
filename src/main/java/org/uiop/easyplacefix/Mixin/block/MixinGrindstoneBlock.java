@@ -50,7 +50,7 @@ public abstract class MixinGrindstoneBlock implements IBlock {
         BlockFace blockFace = blockState.get(Properties.BLOCK_FACE);
         Direction direction = blockState.get(Properties.HORIZONTAL_FACING);
         return
-                switch (blockFace) {//TODO 后续可以将null改为连锁放置，需要一个接受pos的轻松放置方法
+                switch (blockFace) {
                     case FLOOR ->
                             canPlaceAt(blockState,MinecraftClient.getInstance().world, blockPos) ? new Pair<>(
                                     new RelativeBlockHitResult(new Vec3d(0.5, 1, 0.5),
