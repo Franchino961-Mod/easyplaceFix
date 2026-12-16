@@ -41,7 +41,7 @@ public abstract class MixinWallSignBlock implements IBlock {
 
     @Override
     public void firstAction(BlockState stateSchematic, BlockHitResult blockHitResult) {
-        PlayerBlockAction.openSignEditorAction.count++;
+        PlayerBlockAction.openSignEditorAction.begin();
         BlockState blockState = MinecraftClient.getInstance().world.getBlockState(blockHitResult.getBlockPos().offset(stateSchematic.get(Properties.HORIZONTAL_FACING).getOpposite()));
         if (blockState.getBlock() instanceof ICanUse){
             PlayerInputAction.SetShift(true);
