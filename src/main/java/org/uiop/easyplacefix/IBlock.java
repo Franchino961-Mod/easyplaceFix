@@ -7,6 +7,7 @@ import net.minecraft.util.Pair;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import org.uiop.easyplacefix.data.RelativeBlockHitResult;
 
@@ -23,7 +24,10 @@ public interface IBlock {
     default Pair<Float, Float> getLimitYawAndPitch(BlockState blockState) {
         Pair<LookAt, LookAt> lookAtPair = getYawAndPitch(blockState);
         if (lookAtPair!=null){
-            return new Pair<>(limitYawRotation(Direction.fromHorizontalDegrees(lookAtPair.getLeft().Value())),lookAtPair.getRight().Value());
+            Direction direction = Direction.fromHorizontal(
+                    MathHelper.floor(lookAtPair.getLeft().Value() / 90.0F + 0.5F) & 3
+            );
+            return new Pair<>(limitYawRotation(direction), lookAtPair.getRight().Value());
         }
        return null;
     }
