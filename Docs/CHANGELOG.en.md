@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.6.1] - 2026-12-16
 
 ### Bug Fixes
 
@@ -40,3 +40,4 @@
 ### Documentation
 
 - Rewrite the README in English with features, compatibility, installation, build instructions, and original-project credits.
+- Name the remapped release artifact with the mod name, Minecraft target, and mod version.
