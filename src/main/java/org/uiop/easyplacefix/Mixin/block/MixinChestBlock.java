@@ -5,11 +5,9 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.block.enums.ChestType;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.network.packet.c2s.play.PlayerInputC2SPacket;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.Pair;
-import net.minecraft.util.PlayerInput;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -34,11 +32,6 @@ public class MixinChestBlock implements IBlock {
 
     @Override
     public void afterAction(BlockState stateSchematic, BlockHitResult blockHitResult) {
-//        MinecraftClient.getInstance().getNetworkHandler().sendPacket(
-//                new ClientCommandC2SPacket(
-//                MinecraftClient.getInstance().player,
-//                        ClientCommandC2SPacket.Mode.RELEASE_SHIFT_KEY
-//        ));1.21.4
         PlayerInputAction.SetShift(false);
     }
 
@@ -47,8 +40,6 @@ public class MixinChestBlock implements IBlock {
 
         ChestType chestType = blockState.get(Properties.CHEST_TYPE);
         if (chestType == ChestType.SINGLE) {
-            MinecraftClient.getInstance().getNetworkHandler().sendPacket(new PlayerInputC2SPacket(new PlayerInput(false, false, false, false, false, true, false)));
-
             return new Pair<>(new RelativeBlockHitResult(
                     new Vec3d(0.5, 0.5, 0.5),
                     Direction.UP,
