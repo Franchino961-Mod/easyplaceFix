@@ -1,7 +1,5 @@
 package org.uiop.easyplacefix.Mixin.block.signBlock;
 
-import com.tick_ins.tick.RunnableWithCountDown;
-import com.tick_ins.tick.TickThread;
 import fi.dy.masa.litematica.world.SchematicWorldHandler;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.SignBlock;
@@ -45,7 +43,7 @@ public abstract class MixinSignBlock implements IBlock {
 
     @Override
     public void firstAction(BlockState stateSchematic, BlockHitResult blockHitResult) {
-        PlayerBlockAction.openSignEditorAction.count++;
+        PlayerBlockAction.openSignEditorAction.begin();
        BlockState blockState = MinecraftClient.getInstance().world.getBlockState(blockHitResult.getBlockPos().down());
         if (blockState.getBlock() instanceof ICanUse){
             PlayerInputAction.SetShift(true);
