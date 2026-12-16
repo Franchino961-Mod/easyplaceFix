@@ -31,7 +31,7 @@ public abstract class MixinLeverBlock extends MixinWallMountedBlock implements I
         BlockFace blockFace = blockState.get(Properties.BLOCK_FACE);
         Direction direction = blockState.get(Properties.HORIZONTAL_FACING);
         return canPlaceAt(blockState, MinecraftClient.getInstance().world, blockPos) ?
-                switch (blockFace) {//TODO 后续可以将null改为连锁放置，需要一个接受pos的轻松放置方法
+                switch (blockFace) {
                     case FLOOR -> new Pair<>(
                             new RelativeBlockHitResult(new Vec3d(0.5, 1, 0.5),
                                     Direction.UP,
