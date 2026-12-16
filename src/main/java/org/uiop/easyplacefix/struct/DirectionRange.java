@@ -10,19 +10,16 @@ public enum DirectionRange {
     Up_Range(-46f,-90f, Direction.UP),
     Horizontal_range(44f,-44f,null),
     Down_Range(46f,90f,Direction.DOWN );
-    // 定义两个float字段
     private final float firstValue;
     private final float secondValue;
     private final Direction direction;
 
-    // 枚举构造函数
     DirectionRange(float firstValue, float secondValue, Direction direction) {
         this.firstValue = firstValue;
         this.secondValue=secondValue;
         this.direction = direction;
     }
 
-    // 获取第一个float值
     public float getFirstValue() {
         return firstValue;
     }
