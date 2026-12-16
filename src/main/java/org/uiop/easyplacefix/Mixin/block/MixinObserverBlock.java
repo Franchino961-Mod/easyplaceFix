@@ -39,18 +39,17 @@ public class MixinObserverBlock implements IBlock {
 
     @Override
     public ActionResult isSchemaTermination(BlockPos pos, BlockState blockState, BlockState worldBlockstate) {
-        // 侦测器放置检测
         if (OBSERVER_DETECT.getBooleanValue()) {
             Direction direction = blockState.get(Properties.FACING);
             BlockPos offset = pos.offset(direction);
             WorldSchematic schematicWorld = SchematicWorldHandler.getSchematicWorld();
-            // 判断侦测器看向的是否在投影范围内
-            if (isSchematicBlock(offset) && schematicWorld != null) {
+            if (schematicWorld != null && MinecraftClient.getInstance().world != null
+                    && isSchematicBlock(offset)) {
                 BlockState lookBlock = MinecraftClient.getInstance().world.getBlockState(offset);
                 if (!schematicWorld.getBlockState(offset).getBlock().equals(lookBlock.getBlock()))
                     return ActionResult.FAIL;
             }
-        }//需要参数:对应朝向，pos
+        }
         return null;
     }
 }
