@@ -38,16 +38,9 @@ public abstract class MixinHangingSignBlock implements IBlock {
                 blockState.get(Properties.ROTATION) * -23
         ), LookAt.GetNow.NowPitch());
     }
-//@Override
-//public Pair<LookAt, LookAt> getYawAndPitch(BlockState blockState) {
-//    return new Pair<>(LookAt.Fractionize.customize(
-//            ((blockState.get(Properties.ROTATION) * 22.5F) + 180) % 360
-//    ), LookAt.GetNow.NowPitch());
-//}
-
     @Override
     public void firstAction(BlockState stateSchematic, BlockHitResult blockHitResult) {
-        PlayerBlockAction.openSignEditorAction.count++;
+        PlayerBlockAction.openSignEditorAction.begin();
         if(stateSchematic.get(Properties.ATTACHED)){
             PlayerInputAction.SetShift(true);
         }
