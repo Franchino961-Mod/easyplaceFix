@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 import static org.uiop.easyplacefix.config.easyPlacefixConfig.getExtraGenericConfigs;
 
-@Mixin(Configs.Generic.class)// Generic,
+@Mixin(Configs.Generic.class)
 public class MixinConfigs {
     @ModifyArg(method = "<clinit>", at = @At(value = "INVOKE", target = "Lcom/google/common/collect/ImmutableList;of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;[Ljava/lang/Object;)Lcom/google/common/collect/ImmutableList;"), remap = false)
     private static Object[] modifyConfigs(Object[] configs) {
