@@ -1,11 +1,8 @@
 package org.uiop.easyplacefix.config;
 
-import fi.dy.masa.litematica.util.BlockInfoListType;
 import fi.dy.masa.malilib.config.IConfigBase;
 import fi.dy.masa.malilib.config.options.ConfigBoolean;
 import fi.dy.masa.malilib.config.options.ConfigBooleanHotkeyed;
-import fi.dy.masa.malilib.config.options.ConfigOptionList;
-import fi.dy.masa.malilib.test.ConfigTestEnum;
 
 public final class easyPlacefixConfig {
     public static final ConfigBooleanHotkeyed LOOSEN_MODE =
@@ -21,10 +18,6 @@ public final class easyPlacefixConfig {
             new ConfigBooleanHotkeyed("enableFix", false,"","EasyPlaceFix.config.generic.comment.enableFix");
     public static final ConfigBooleanHotkeyed CLIENT_ROTATION_REVERT =
             new ConfigBooleanHotkeyed("clientRotationRevert", false,"","EasyPlaceFix.config.generic.comment.clientRotationRevert","Rotation Revert","客户端朝向恢复");
-//    public static final ConfigBoolean Chain_Mode =
-//            new ConfigBoolean("ChainMode", true, "EasyPlaceFix.config.generic.comment.ChainMode");
-
-
     public static IConfigBase[] getExtraGenericConfigs() {
         return new IConfigBase[]{
                 ENABLE_FIX,
