@@ -1,7 +1,5 @@
 package org.uiop.easyplacefix.until;
 
-import com.tick_ins.tick.RunnableWithLast;
-import com.tick_ins.tick.TickThread;
 import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacementManager;
@@ -10,8 +8,10 @@ import fi.dy.masa.litematica.util.RayTraceUtils;
 import fi.dy.masa.litematica.world.SchematicWorldHandler;
 import net.minecraft.block.*;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayerInteractionManager;
 import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ActionResult;
@@ -23,12 +23,11 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.uiop.easyplacefix.IBlock;
 import org.uiop.easyplacefix.IClientPlayerInteractionManager;
+import org.uiop.easyplacefix.LookAt;
 import org.uiop.easyplacefix.data.LoosenModeData;
 import org.uiop.easyplacefix.data.RelativeBlockHitResult;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Predicate;
 
 import static fi.dy.masa.litematica.util.InventoryUtils.findSlotWithBoxWithItem;
@@ -37,18 +36,20 @@ import static fi.dy.masa.litematica.util.WorldUtils.getValidBlockRange;
 import static fi.dy.masa.litematica.util.WorldUtils.isPositionWithinRangeOfSchematicRegions;
 import static org.uiop.easyplacefix.EasyPlaceFix.findBlockInInventory;
 import static org.uiop.easyplacefix.config.easyPlacefixConfig.*;
-import static org.uiop.easyplacefix.data.LoosenModeData.items;
 import static org.uiop.easyplacefix.until.PlayerBlockAction.useItemOnAction.*;
 
-public class doEasyPlace {//TODO 轻松放置重写计划
+public class doEasyPlace {
 
-    // 是否在原理图范围内
     public static boolean isSchematicBlock(BlockPos pos) {
         SchematicPlacementManager schematicPlacementManager = DataManager.getSchematicPlacementManager();
-        //获取该pos所在区块已加载原理图集合
+        if (schematicPlacementManager == null) {
+            return false;
+        }
         List<SchematicPlacementManager.PlacementPart> allPlacementsTouchingChunk
                 = schematicPlacementManager.getAllPlacementsTouchingChunk(pos);
-        //便利集合中的原理图是否覆盖了该pos
+        if (allPlacementsTouchingChunk == null) {
+            return false;
+        }
         for (SchematicPlacementManager.PlacementPart placementPart : allPlacementsTouchingChunk) {
             if (placementPart.getBox().containsPos(pos)) {
                 return true;
@@ -57,42 +58,34 @@ public class doEasyPlace {//TODO 轻松放置重写计划
         return false;
     }
 
-    public static ItemStack loosenMode2(HashSet<ItemStack> itemStackHashSet) {
-
+    private static ItemStack findLoosenModeStack() {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player == null) {
+            return null;
+        }
         for (int i = 0; i < MinecraftClient.getInstance().player.getInventory().size(); i++) {
-            ItemStack stack = MinecraftClient.getInstance().player.getInventory().getStack(i);
-            stack = stack.copy();
-//                HashSet<Item> items =new HashSet<>();
-//                for (ItemStack itemStack :itemStackHashSet){
-//                    items.add(itemStack.getItem());
-//                }
+            ItemStack stack = client.player.getInventory().getStack(i);
             if (!stack.isEmpty()) {
-                if (items.contains(stack.getItem())) {
-//                    InventoryUtils.setPickedItemToHand(i, stack.copy(), MinecraftClient.getInstance());
-                    return stack; // 找到满足条件的物品堆，返回其槽位
+                if (LoosenModeData.contains(stack.getItem())) {
+                    return stack.copy();
                 }
-
-
             }
         }
-
         return null;
-
-
     }
 
     public static ItemStack loosenMode(ItemStack stack, BlockState stateSchema) {
         if (stack == null && LOOSEN_MODE.getBooleanValue()) {
             if (!EntityUtils.isCreativeMode(MinecraftClient.getInstance().player)) {
-                Block ReplacedBlock = stateSchema.getBlock();//将被替换的item对应的方块
+                Block replacedBlock = stateSchema.getBlock();
                 Predicate<Block> predicate = null;
-                if (ReplacedBlock instanceof WallBlock)   //墙类
+                if (replacedBlock instanceof WallBlock)
                     predicate = block -> block instanceof WallBlock;
-                else if (ReplacedBlock instanceof FenceGateBlock)//栅栏门
+                else if (replacedBlock instanceof FenceGateBlock)
                     predicate = block -> block instanceof FenceGateBlock;
-                else if (ReplacedBlock instanceof TrapdoorBlock)//活板门
+                else if (replacedBlock instanceof TrapdoorBlock)
                     predicate = block -> block instanceof TrapdoorBlock;
-                else if (ReplacedBlock instanceof CoralFanBlock)//珊瑚扇
+                else if (replacedBlock instanceof CoralFanBlock)
                     predicate = block -> block instanceof CoralFanBlock;
                 ItemStack stack1 = null;
                 if (predicate != null) {
@@ -100,9 +93,7 @@ public class doEasyPlace {//TODO 轻松放置重写计划
                     stack1 = findBlockInInventory(playerInventory, predicate);
                 }
                 if (stack1 == null) {
-                    HashSet<ItemStack> itemStackHashSet = LoosenModeData.loadFromFile();
-                    return loosenMode2(itemStackHashSet);
-
+                    return findLoosenModeStack();
                 }
                 return stack1;
 
@@ -114,35 +105,44 @@ public class doEasyPlace {//TODO 轻松放置重写计划
     }
 
     public static ActionResult doEasyPlace2(MinecraftClient mc, RayTraceUtils.RayTraceWrapper traceWrapper) {
-        BlockHitResult trace = traceWrapper.getBlockHitResult();//这是投影获取玩家指向的方法
+        if (mc == null || mc.player == null || mc.world == null || mc.interactionManager == null
+                || traceWrapper == null || traceWrapper.getBlockHitResult() == null) {
+            return ActionResult.PASS;
+        }
+
+        BlockHitResult trace = traceWrapper.getBlockHitResult();
         World schematicWorld = SchematicWorldHandler.getSchematicWorld();
-        BlockPos pos = trace.getBlockPos();//这是投影获取玩家指向方块坐标的方法
+        if (schematicWorld == null) {
+            return ActionResult.PASS;
+        }
+        BlockPos pos = trace.getBlockPos();
 
-        if (isPlacementCooling(pos)) return ActionResult.FAIL;// 没有超时 危险! ->每次放之前检查，并且不再遍历整个缓存数组
-        BlockState stateClient = mc.world.getBlockState(pos);//获取本地方块状态
+        if (isPlacementCooling(pos)) return ActionResult.FAIL;
+        BlockState stateClient = mc.world.getBlockState(pos);
         BlockState stateSchematic = schematicWorld.getBlockState(pos);
-        ActionResult isTermination = ((IBlock) stateClient.getBlock()).isWorldTermination(pos, stateSchematic, stateClient);//是否终止
+        ActionResult isTermination = ((IBlock) stateClient.getBlock()).isWorldTermination(pos, stateSchematic, stateClient);
         if (isTermination != null) return isTermination;
-        //是否终止操作，分为两次判断⬆⬇
-        isTermination = ((IBlock) stateSchematic.getBlock()).isSchemaTermination(pos, stateSchematic, stateClient);//是否终止
+        isTermination = ((IBlock) stateSchematic.getBlock()).isSchemaTermination(pos, stateSchematic, stateClient);
         if (isTermination != null) return isTermination;
 
 
-        //MISS会在指针没有目标时(列如：指向空中)，不包括投影方块
         HitResult traceVanilla = RayTraceUtils.getRayTraceFromEntity(mc.world, mc.player, false, getValidBlockRange(mc));
         if (traceVanilla.getType() == HitResult.Type.ENTITY) {
             return ActionResult.PASS;
         }
         if (traceWrapper.getHitType() == RayTraceUtils.RayTraceWrapper.HitType.SCHEMATIC_BLOCK) {
 
-            ItemStack stack = new ItemStack(((IBlock) stateSchematic.getBlock()).getItemForBlockState(stateSchematic));
+            Item placementItem = ((IBlock) stateSchematic.getBlock()).getItemForBlockState(stateSchematic);
+            if (placementItem == null) {
+                return ActionResult.FAIL;
+            }
+            ItemStack stack = new ItemStack(placementItem);
             if (!stack.isEmpty()) {
 
-                if (stateSchematic == mc.world.getBlockState(pos))//对比
+                if (stateSchematic == mc.world.getBlockState(pos))
                 {
                     return ActionResult.FAIL;
                 }
-                //删除了缓存和放置过快检查
                 if (!stateClient.canReplace(
                         new ItemPlacementContext(
                                 MinecraftClient.getInstance().player,
@@ -153,132 +153,75 @@ public class doEasyPlace {//TODO 轻松放置重写计划
                 ) return ActionResult.FAIL;
 
 
-                ClientPlayerInteractionManager interactionManager = MinecraftClient.getInstance().interactionManager;
+                ClientPlayerInteractionManager interactionManager = mc.interactionManager;
+                ClientPlayerEntity player = mc.player;
+                World clientWorld = mc.world;
 
                 ItemStack itemStack2 = searchItem(mc, stack);
                 itemStack2 = loosenMode(itemStack2, stateSchematic);
-                if (itemStack2 == null) {//没有找到对应物品即为无法放置
+                if (itemStack2 == null) {
                     return ActionResult.FAIL;
                 }
 
-                Block block = stateSchematic.getBlock();//获取要操作的block实例
-                Pair<RelativeBlockHitResult, Integer> blockHitResultIntegerPair =
+                Block block = stateSchematic.getBlock();
+                Pair<RelativeBlockHitResult, Integer> hitResultAndCount =
                         ((IBlock) block).getHitResult(
                                 stateSchematic,
                                 trace.getBlockPos(),
                                 stateClient
                         );
 
-                if (blockHitResultIntegerPair == null) return ActionResult.FAIL;
-                RelativeBlockHitResult offsetBlockHitResult = blockHitResultIntegerPair.getLeft();//获取操作数据(blockHitResult)
-                if (stateSchematic.getBlock() instanceof PistonBlock) {//TODO 了解interactBlock内部工作原理，改进这部分代码
-                    pistonBlockState = stateSchematic;
-                    modifyBoolean = true;
+                if (hitResultAndCount == null || hitResultAndCount.getLeft() == null
+                        || hitResultAndCount.getRight() == null || hitResultAndCount.getRight() < 1) {
+                    return ActionResult.FAIL;
                 }
-                ItemStack finalStack = itemStack2;
-//                concurrentMap.put(pos,0L);
-
-                AtomicReference<Hand> hand = new AtomicReference<>();
-
-//                Channel channel = ((ClientConnectionAccessor) MinecraftClient.getInstance().getNetworkHandler().getConnection()).getChannel();
-//                Pair<Float, Float> lookAtPair = ((IBlock) block).getLimitYawAndPitch(stateSchematic);
+                RelativeBlockHitResult offsetBlockHitResult = hitResultAndCount.getLeft();
+                int interactionCount = hitResultAndCount.getRight();
+                boolean isPiston = stateSchematic.getBlock() instanceof PistonBlock;
+                Pair<LookAt, LookAt> yawAndPitch =
+                        ((IBlock) block).getYawAndPitch(stateSchematic);
                 boolean hasSleep = ((IBlock) block).HasSleepTime(stateSchematic);
-                var YawAndPitch = ((IBlock) block).getYawAndPitch(stateSchematic);
-                if (YawAndPitch != null) {
-                    yawLock = YawAndPitch.getLeft().Value();
-                    pitchLock = YawAndPitch.getRight().Value();
-                }
-                if (hasSleep) {
-                    TickThread.addLastTask(
-                            new RunnableWithLast.Builder()
-                                    .setTask(() -> {
-                                        PlayerRotationAction.setServerBoundPlayerRotation(
-                                                yawLock,
-                                                pitchLock,
-                                                mc.player.horizontalCollision
-                                        );
-                                        pickItem(mc, finalStack);
-                                        hand.set(EntityUtils.getUsedHandForItem(mc.player, finalStack));
-                                        ((IClientPlayerInteractionManager) interactionManager).syn();
-                                    })
-                                    .setYawAndPitch(new oshi.util.tuples.Pair<>(yawLock, pitchLock))
-                                    .cache(() -> {
-                                        ((IBlock) block).firstAction(stateSchematic, trace);
-                                        interactionManager.interactBlock(
-                                                mc.player,
-                                                hand.get(),
-                                                offsetBlockHitResult
-                                        );
-                                        mc.player.swingHand(hand.get());
-                                        int i = 1;
-                                        while (i < blockHitResultIntegerPair.getRight()) {
-                                            interactionManager.interactBlock(
-                                                    mc.player,
-                                                    hand.get(),
-                                                    trace
-                                            );
-                                            mc.player.swingHand(hand.get());
 
-                                            i++;
-                                        }
-                                        ((IBlock) block).afterAction(stateSchematic, trace);
-                                        ((IBlock) block).BlockAction(stateSchematic, trace);
-                                        if (CLIENT_ROTATION_REVERT.getBooleanValue()) {
-                                            PlayerRotationAction.restRotation();
-                                        }
-                                    })
-                                    .build()
+                if (yawAndPitch != null) {
+                    PlayerRotationAction.setServerBoundPlayerRotation(
+                            yawAndPitch.getLeft().Value(),
+                            yawAndPitch.getRight().Value()
                     );
-
-                } else {
-                    TickThread.addTask(new RunnableWithLast.Builder()
-                                    .setTask(() -> {
-                                        if (YawAndPitch != null) {
-                                            PlayerRotationAction.setServerBoundPlayerRotation(
-                                                    yawLock,
-                                                    pitchLock,
-                                                    mc.player.horizontalCollision
-                                            );
-                                        }
-
-                                        pickItem(mc, finalStack);
-                                        hand.set(EntityUtils.getUsedHandForItem(mc.player, finalStack));
-                                        ((IClientPlayerInteractionManager) interactionManager).syn();
-                                    })
-                                    .setYawAndPitch((YawAndPitch == null) ? null : new oshi.util.tuples.Pair<>(yawLock, pitchLock))
-                                    .build()
-                            ,
-                            new RunnableWithLast.Builder()
-                                    .setTask(() -> {
-                                        ((IBlock) block).firstAction(stateSchematic, trace);
-                                        interactionManager.interactBlock(
-                                                mc.player,
-                                                hand.get(),
-                                                offsetBlockHitResult
-                                        );
-                                        mc.player.swingHand(hand.get());
-                                        int i = 1;
-                                        while (i < blockHitResultIntegerPair.getRight()) {
-                                            interactionManager.interactBlock(
-                                                    mc.player,
-                                                    hand.get(),
-                                                    trace
-                                            );
-                                            mc.player.swingHand(hand.get());
-
-                                            i++;
-                                        }
-                                        ((IBlock) block).afterAction(stateSchematic, trace);
-                                        ((IBlock) block).BlockAction(stateSchematic, trace);
-                                        if (CLIENT_ROTATION_REVERT.getBooleanValue()){
-                                            PlayerRotationAction.restRotation();
-                                        }
-                                    })
-                                    .build()
-                    );
-
-
                 }
+                pickItem(mc, itemStack2);
+                ((IClientPlayerInteractionManager) interactionManager).syn();
+
+                ClientTaskScheduler.schedule(hasSleep ? 2 : 1, () -> {
+                    if (mc.player != player || mc.world != clientWorld
+                            || mc.interactionManager != interactionManager) {
+                        return;
+                    }
+                    IBlock blockBehavior = (IBlock) block;
+                    try {
+                        try {
+                            blockBehavior.firstAction(stateSchematic, trace);
+                            if (isPiston) {
+                                preparePistonPlacement(stateSchematic);
+                            }
+                            interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, offsetBlockHitResult);
+                            mc.player.swingHand(Hand.MAIN_HAND);
+                            for (int i = 1; i < interactionCount; i++) {
+                                interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, trace);
+                                mc.player.swingHand(Hand.MAIN_HAND);
+                            }
+                        } finally {
+                            blockBehavior.afterAction(stateSchematic, trace);
+                        }
+                        blockBehavior.BlockAction(stateSchematic, trace);
+                    } finally {
+                        if (isPiston) {
+                            consumePistonPlacement();
+                        }
+                        if (yawAndPitch != null && CLIENT_ROTATION_REVERT.getBooleanValue()) {
+                            PlayerRotationAction.restRotation();
+                        }
+                    }
+                });
 
 
             }
@@ -312,7 +255,7 @@ public class doEasyPlace {//TODO 轻松放置重写计划
                         slot = findSlotWithBoxWithItem(mc.player.playerScreenHandler, stack, false);
                         if (slot != -1) {
                             pickItem(mc, mc.player.playerScreenHandler.slots.get(slot).getStack());
-                            return null;//潜影盒
+                            return null;
                         }
                     }
                 }
@@ -337,17 +280,16 @@ public class doEasyPlace {//TODO 轻松放置重写计划
 
         if (EntityUtils.isCreativeMode(mc.player)) {
             setPickedItemToHand(stack, mc);
-            mc.interactionManager.clickCreativeStack(mc.player.getStackInHand(Hand.MAIN_HAND), 36 + mc.player.getInventory().getSelectedSlot());
+            mc.interactionManager.clickCreativeStack(
+                    mc.player.getStackInHand(Hand.MAIN_HAND),
+                    36 + mc.player.getInventory().selectedSlot
+            );
         } else {
             setPickedItemToHand(stack, mc);
         }
     }
 
     private static boolean placementRestrictionInEffect(BlockPos pos) {
-
-        ;//获取mc的准星坐标
-        //目标位置不应有任何物品，
-        //并且该位置位于逻辑示意图子区域内或附近
         return isPositionWithinRangeOfSchematicRegions(pos, 2);
     }
 }
