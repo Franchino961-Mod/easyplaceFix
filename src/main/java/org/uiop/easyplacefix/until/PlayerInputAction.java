@@ -1,24 +1,18 @@
 package org.uiop.easyplacefix.until;
 
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.network.packet.c2s.play.PlayerInputC2SPacket;
-import net.minecraft.util.PlayerInput;
+import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket;
 
 public class PlayerInputAction {
 
     public static void SetShift(boolean isPressed) {
-        PlayerInput playerInput = MinecraftClient.getInstance().player.getLastPlayerInput();
-        MinecraftClient.getInstance().getNetworkHandler().sendPacket(
-                new PlayerInputC2SPacket(
-                        new PlayerInput(
-                                playerInput.forward(),
-                                playerInput.backward(),
-                                playerInput.left(), playerInput.
-                                right(), playerInput.jump(),
-                                isPressed,
-                                playerInput.sprint()
-                        ))
-        );
-
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player == null || client.getNetworkHandler() == null) {
+            return;
+        }
+        ClientCommandC2SPacket.Mode mode = isPressed
+                ? ClientCommandC2SPacket.Mode.PRESS_SHIFT_KEY
+                : ClientCommandC2SPacket.Mode.RELEASE_SHIFT_KEY;
+        client.getNetworkHandler().sendPacket(new ClientCommandC2SPacket(client.player, mode));
     }
 }
