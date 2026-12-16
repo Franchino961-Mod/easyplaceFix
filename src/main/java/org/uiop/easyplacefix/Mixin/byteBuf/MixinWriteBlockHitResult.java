@@ -24,7 +24,7 @@ public abstract class MixinWriteBlockHitResult {
     @Shadow
     public abstract PacketByteBuf writeBoolean(boolean bl);
 
-    @WrapMethod(method = "writeBlockHitResult")//TODO 有自己的数据包构建逻辑
+    @WrapMethod(method = "writeBlockHitResult")
     public void w(BlockHitResult hitResult, Operation<Void> original) {
         if (hitResult instanceof RelativeBlockHitResult) {
             this.writeBlockPos(hitResult.getBlockPos());
@@ -34,7 +34,6 @@ public abstract class MixinWriteBlockHitResult {
             this.writeFloat((float) vec3d.y);
             this.writeFloat((float) vec3d.z);
             this.writeBoolean(hitResult.isInsideBlock());
-            this.writeBoolean(hitResult.isAgainstWorldBorder());
         } else {
             original.call(hitResult);
         }
