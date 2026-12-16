@@ -6,7 +6,6 @@ import net.minecraft.block.enums.BlockFace;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.Pair;
-import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -14,31 +13,13 @@ import net.minecraft.world.WorldView;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.uiop.easyplacefix.IBlock;
-import org.uiop.easyplacefix.ICanUse;
 import org.uiop.easyplacefix.LookAt;
 import org.uiop.easyplacefix.data.RelativeBlockHitResult;
-import org.uiop.easyplacefix.until.PlayerBlockAction;
-import org.uiop.easyplacefix.until.PlayerInputAction;
 
-@Mixin(WallMountedBlock.class)//Lever,button
+@Mixin(WallMountedBlock.class)
 public abstract class MixinWallMountedBlock implements IBlock {
     @Shadow
     protected abstract boolean canPlaceAt(BlockState state, WorldView world, BlockPos pos);
-//    @Override
-//    public void afterAction(BlockState stateSchematic, BlockHitResult blockHitResult) {
-//        BlockState blockState = MinecraftClient.getInstance().world.getBlockState(blockHitResult.getBlockPos().offset(stateSchematic.get(Properties.FACING).getOpposite()));
-//        if (blockState.getBlock() instanceof ICanUse){
-//            PlayerInputAction.SetShift(false);
-//        }
-//    }
-//
-//    @Override
-//    public void firstAction(BlockState stateSchematic, BlockHitResult blockHitResult) {
-//        BlockState blockState = MinecraftClient.getInstance().world.getBlockState(blockHitResult.getBlockPos().offset(stateSchematic.get(Properties.FACING).getOpposite()));
-//        if (blockState.getBlock() instanceof ICanUse){
-//            PlayerInputAction.SetShift(true);
-//        }
-//    }
     @Override
     public Pair<LookAt, LookAt> getYawAndPitch(BlockState blockState) {
         return switch (blockState.get(Properties.HORIZONTAL_FACING)) {
@@ -54,7 +35,7 @@ public abstract class MixinWallMountedBlock implements IBlock {
         BlockFace blockFace = blockState.get(Properties.BLOCK_FACE);
         Direction direction = blockState.get(Properties.HORIZONTAL_FACING);
         return canPlaceAt(blockState, MinecraftClient.getInstance().world, blockPos) ?
-                switch (blockFace) {//TODO 后续可以将null改为连锁放置，需要一个接受pos的轻松放置方法
+                switch (blockFace) {
                     case FLOOR -> new Pair<>(
                             new RelativeBlockHitResult(new Vec3d(0.5, 1, 0.5),
                                     Direction.UP,
