@@ -19,7 +19,6 @@ import net.minecraft.world.WorldView;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.uiop.easyplacefix.IBlock;
-import org.uiop.easyplacefix.ICanUse;
 import org.uiop.easyplacefix.LookAt;
 import org.uiop.easyplacefix.data.RelativeBlockHitResult;
 import org.uiop.easyplacefix.until.PlayerBlockAction;
@@ -34,21 +33,11 @@ public abstract class MixinWallHangingSignBlock implements IBlock {
     public boolean HasSleepTime(BlockState blockState) {
         return true;
     }
-//    @Override
-//    public void afterAction(BlockState stateSchematic, BlockHitResult blockHitResult) {
-//        BlockState blockState = MinecraftClient.getInstance().world.getBlockState(blockHitResult.getBlockPos().down());
-////        if (blockState.getBlock() instanceof ICanUse){
-////            PlayerInputAction.SetShift(false);
-////        }
-//    }
-//这个方块不会use到边上的方块
     @Override
     public void firstAction(BlockState stateSchematic, BlockHitResult blockHitResult) {
-        PlayerBlockAction.openSignEditorAction.count++;
+        PlayerBlockAction.openSignEditorAction.begin();
 }
 
-    //TODO 这里可以不用朝向数据包，但是我没看懂她是怎么判断周围有没有可以依附的方块的，暂时先发送朝向数据包
-//这里要发送朝向数据包，因为朝向不同文字的面也不同
 @Override
 public Pair<LookAt, LookAt> getYawAndPitch(BlockState blockState) {
     return switch (blockState.get(Properties.HORIZONTAL_FACING)) {
@@ -58,13 +47,6 @@ public Pair<LookAt, LookAt> getYawAndPitch(BlockState blockState) {
         default -> new Pair<>(LookAt.South, LookAt.GetNow);
     };
 }
-//    @Override
-//    public Pair<LookAt, LookAt> getYawAndPitch(BlockState blockState) {
-//        switch (blockState.get(Properties.FACING)){
-//            case WEST ->this.canAttachAt()
-//        }
-//    }
-
     @Override
     public Pair<RelativeBlockHitResult, Integer> getHitResult(BlockState blockState, BlockPos blockPos, BlockState worldBlockState) {
         return canAttachAt(blockState, MinecraftClient.getInstance().world, blockPos) ?
