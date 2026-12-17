@@ -3,7 +3,7 @@
 **Accurate, reliable schematic block placement for Litematica on Fabric.**
 
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-green.svg)](https://www.minecraft.net/)
-[![Version](https://img.shields.io/badge/version-0.6.2-blue.svg)](https://github.com/Franchino961-Mod/easyplaceFix/releases/tag/0.6.2)
+[![Version](https://img.shields.io/badge/version-0.6.2-blue.svg)]()
 [![Fabric](https://img.shields.io/badge/Fabric-0.16.14%2B-blue.svg)](https://fabricmc.net/)
 [![Java](https://img.shields.io/badge/Java-21-orange.svg)](https://adoptium.net/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -40,7 +40,7 @@ Install Fabric-compatible versions of Litematica and MaLiLib for Minecraft 1.21.
 
 1. Install Fabric Loader for Minecraft 1.21.1 and launch the game once with Java 21.
 2. Add Fabric API, Litematica, and MaLiLib to the instance's `mods` folder.
-3. Download `EasyPlaceFix-mc1.21.1-0.6.2.jar` from the [0.6.2 release](https://github.com/Franchino961-Mod/easyplaceFix/releases/tag/0.6.2) and place it in `mods`.
+3. Build EasyPlaceFix from source using the instructions below and place the generated JAR in `mods`.
 4. Start the game and enable EasyPlaceFix in Litematica's settings.
 
 ## 🎮 In-game Settings
