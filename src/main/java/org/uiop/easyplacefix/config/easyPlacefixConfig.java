@@ -1,7 +1,6 @@
 package org.uiop.easyplacefix.config;
 
 import fi.dy.masa.malilib.config.IConfigBase;
-import fi.dy.masa.malilib.config.options.ConfigBoolean;
 import fi.dy.masa.malilib.config.options.ConfigBooleanHotkeyed;
 
 public final class easyPlacefixConfig {
