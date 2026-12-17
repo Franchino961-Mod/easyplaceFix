@@ -2,7 +2,6 @@ package org.uiop.easyplacefix.Mixin.block;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.block.TripwireHookBlock;
-import net.minecraft.block.enums.BlockFace;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.Pair;
