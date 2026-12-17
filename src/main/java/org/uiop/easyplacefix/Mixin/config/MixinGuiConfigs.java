@@ -19,10 +19,19 @@ import java.util.List;
 
 import static org.uiop.easyplacefix.config.easyPlacefixConfig.getExtraGenericConfigs;
 
-@Mixin(GuiConfigs.class)
+@Mixin(value = GuiConfigs.class, remap = false)
 public abstract class MixinGuiConfigs {
 
-    @WrapOperation(at = @At(value = "INVOKE", target = "Lfi/dy/masa/litematica/gui/GuiConfigs;createButton(IIILfi/dy/masa/litematica/gui/GuiConfigs$ConfigGuiTab;)I", ordinal = 5), method = "initGui")
+    @WrapOperation(
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lfi/dy/masa/litematica/gui/GuiConfigs;createButton(IIILfi/dy/masa/litematica/gui/GuiConfigs$ConfigGuiTab;)I",
+                    ordinal = 5,
+                    remap = false
+            ),
+            method = "initGui",
+            remap = false
+    )
     private int createMyButton(GuiConfigs instance, int x, int y, int width, GuiConfigs.ConfigGuiTab tab, Operation<Integer> original) {
         Integer call = original.call(instance, x, y, width, tab);
         createButton(call + x, y ,-1 , EasyPlaceFix.EASY_FIX);
@@ -38,6 +47,8 @@ public abstract class MixinGuiConfigs {
     }
 
     @Shadow(remap = false)
-    protected abstract int createButton(int x, int y, int width, GuiConfigs.ConfigGuiTab tab);
+    private int createButton(int x, int y, int width, GuiConfigs.ConfigGuiTab tab) {
+        throw new AssertionError();
+    }
 }
 
