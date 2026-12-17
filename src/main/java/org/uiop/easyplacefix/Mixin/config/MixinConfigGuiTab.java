@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.uiop.easyplacefix.EasyPlaceFix;
 
-@Mixin(GuiConfigs.ConfigGuiTab.class)
+@Mixin(value = GuiConfigs.ConfigGuiTab.class, remap = false)
 public class MixinConfigGuiTab {
 
     @Inject(method = "values", at = @At("RETURN"), cancellable = true, remap = false)
