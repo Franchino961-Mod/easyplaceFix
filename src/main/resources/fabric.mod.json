@@ -5,9 +5,12 @@
   "name": "EasyPlaceFix",
   "description": "Client-side Easy Place fixes and compatibility improvements for Litematica.",
   "authors": [
-    "uiop"
+    "223225zzzkkk",
+    "Franchino961"
   ],
   "contact": {
+    "homepage": "https://github.com/Franchino961-Mod/easyplaceFix",
+    "issues": "https://github.com/Franchino961-Mod/easyplaceFix/issues",
     "repo": "https://github.com/Franchino961-Mod/easyplaceFix"
   },
   "license": "MIT",
