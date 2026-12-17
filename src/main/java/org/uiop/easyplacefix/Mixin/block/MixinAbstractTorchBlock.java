@@ -14,7 +14,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.uiop.easyplacefix.IBlock;
 import org.uiop.easyplacefix.ICanUse;
 import org.uiop.easyplacefix.data.RelativeBlockHitResult;
-import org.uiop.easyplacefix.until.PlayerBlockAction;
 import org.uiop.easyplacefix.until.PlayerInputAction;
 
 @Mixin(AbstractTorchBlock.class)
