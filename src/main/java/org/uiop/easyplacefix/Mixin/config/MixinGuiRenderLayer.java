@@ -10,15 +10,26 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.uiop.easyplacefix.EasyPlaceFix;
 
-@Mixin(GuiRenderLayer.class)
+@Mixin(value = GuiRenderLayer.class, remap = false)
 public abstract class MixinGuiRenderLayer {
 
-    @WrapOperation(at = @At(value = "INVOKE", target = "Lfi/dy/masa/litematica/gui/GuiRenderLayer;createTabButton(IIILfi/dy/masa/litematica/gui/GuiConfigs$ConfigGuiTab;)I", ordinal = 5), method = "initGui")
+    @WrapOperation(
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lfi/dy/masa/litematica/gui/GuiRenderLayer;createTabButton(IIILfi/dy/masa/litematica/gui/GuiConfigs$ConfigGuiTab;)I",
+                    ordinal = 5,
+                    remap = false
+            ),
+            method = "initGui",
+            remap = false
+    )
     private int renderMyButton(GuiRenderLayer instance, int x, int y, int width, GuiConfigs.ConfigGuiTab tab, Operation<Integer> original) {
         Integer call = original.call(instance, x, y, width, tab);
         createTabButton(call + x, y ,-1 , EasyPlaceFix.EASY_FIX);
         return call;
     }
     @Shadow(remap = false)
-    protected abstract int createTabButton(int x, int y, int width, GuiConfigs.ConfigGuiTab tab);
+    private int createTabButton(int x, int y, int width, GuiConfigs.ConfigGuiTab tab) {
+        throw new AssertionError();
+    }
 }
