@@ -12,10 +12,14 @@ import org.uiop.easyplacefix.IClientPlayerInteractionManager;
 @Mixin(ClientPlayerInteractionManager.class)
 public abstract class MixinClientPlayerInteractionManager implements IClientPlayerInteractionManager {
     @Shadow
-    protected abstract void syncSelectedSlot();
+    private void syncSelectedSlot() {
+        throw new AssertionError();
+    }
 
     @Shadow
-    protected abstract ActionResult interactBlockInternal(ClientPlayerEntity player, Hand hand, BlockHitResult hitResult);
+    private ActionResult interactBlockInternal(ClientPlayerEntity player, Hand hand, BlockHitResult hitResult) {
+        throw new AssertionError();
+    }
 
     @Override
     public void syn2(ClientPlayerEntity player, Hand hand, BlockHitResult hitResult) {
