@@ -1,0 +1,21 @@
+# Normalize text files to LF regardless of the contributor's operating system.
+* text=auto
+
+*.java text eol=lf
+*.gradle text eol=lf
+*.properties text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.gitignore text eol=lf
+*.gitattributes text eol=lf
+gradlew text eol=lf
+
+# Preserve Windows command scripts with CRLF.
+*.bat text eol=crlf
+
+# Keep binary assets and compiled artifacts untouched.
+*.png binary
+*.jar binary
+*.class binary
