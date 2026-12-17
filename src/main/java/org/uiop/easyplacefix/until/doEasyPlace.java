@@ -157,8 +157,7 @@ public class doEasyPlace {
                 ClientPlayerEntity player = mc.player;
                 World clientWorld = mc.world;
 
-                ItemStack itemStack2 = searchItem(mc, stack);
-                itemStack2 = loosenMode(itemStack2, stateSchematic);
+                ItemStack itemStack2 = loosenMode(searchItem(mc, stack), stateSchematic);
                 if (itemStack2 == null) {
                     return ActionResult.FAIL;
                 }
@@ -182,15 +181,6 @@ public class doEasyPlace {
                         ((IBlock) block).getYawAndPitch(stateSchematic);
                 boolean hasSleep = ((IBlock) block).HasSleepTime(stateSchematic);
 
-                if (yawAndPitch != null) {
-                    PlayerRotationAction.setServerBoundPlayerRotation(
-                            yawAndPitch.getLeft().Value(),
-                            yawAndPitch.getRight().Value()
-                    );
-                }
-                pickItem(mc, itemStack2);
-                ((IClientPlayerInteractionManager) interactionManager).syn();
-
                 ClientTaskScheduler.schedule(hasSleep ? 2 : 1, () -> {
                     if (mc.player != player || mc.world != clientWorld
                             || mc.interactionManager != interactionManager) {
@@ -198,6 +188,14 @@ public class doEasyPlace {
                     }
                     IBlock blockBehavior = (IBlock) block;
                     try {
+                        if (yawAndPitch != null) {
+                            PlayerRotationAction.setServerBoundPlayerRotation(
+                                    yawAndPitch.getLeft().Value(),
+                                    yawAndPitch.getRight().Value()
+                            );
+                        }
+                        pickItem(mc, itemStack2);
+                        ((IClientPlayerInteractionManager) interactionManager).syn();
                         try {
                             blockBehavior.firstAction(stateSchematic, trace);
                             if (isPiston) {
