@@ -25,7 +25,11 @@ Recommended dependency versions:
 - Litematica 0.19.58
 - MaLiLib 0.21.9
 
-Install matching Fabric builds of Litematica and MaLiLib. In multiplayer, select Litematica's **SLAB_ONLY** Easy Place protocol as required by the placement workflow.
+Install matching Fabric builds of Litematica and MaLiLib. EasyPlaceFix works with Litematica's **AUTO** protocol, including single-player; no protocol change is required.
+
+## In-game settings
+
+Open Litematica's configuration screen (default hotkey: `M` + `C`) and use the **Easy Fix** tab, or find the EasyPlaceFix options in the **Generic** tab. Enable **Enable EasyPlace Fix** to activate the custom placement behavior.
 
 EasyPlaceFix uses its own client-tick task queue and does not require TickPredictor.
 
@@ -46,7 +50,7 @@ On Windows, run:
 .\gradlew.bat clean build
 ```
 
-The remapped mod JAR is created under `build/libs/` and includes the target Minecraft and mod versions in its filename (for this release: `EasyPlaceFix-mc1.21.1-0.6.1.jar`). To launch the development client, run:
+The remapped mod JAR is created under `build/libs/` and includes the target Minecraft and mod versions in its filename (for this release: `EasyPlaceFix-mc1.21.1-0.6.2.jar`). To launch the development client, run:
 
 ```powershell
 .\gradlew.bat runClient
