@@ -1,6 +1,5 @@
 package org.uiop.easyplacefix.Mixin.block;
 
-import fi.dy.masa.litematica.materials.MaterialCache;
 import fi.dy.masa.litematica.util.InventoryUtils;
 import fi.dy.masa.litematica.world.SchematicWorldHandler;
 import net.minecraft.block.Block;
@@ -19,7 +18,10 @@ import org.uiop.easyplacefix.IBlock;
 public abstract class MixinFlowerPotBlock implements IBlock {
     @Shadow public abstract Block getContent();
 
-    @Shadow protected abstract boolean isEmpty();
+    @Shadow
+    private boolean isEmpty() {
+        throw new AssertionError();
+    }
 
     @Override
     public Item getItemForBlockState(BlockState blockState) {
